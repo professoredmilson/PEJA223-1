@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Sustentabilidade e Meio Ambiente</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .quiz-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .quiz-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .quiz-header h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        .quiz-header .subtitle {
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+        .progress-container {
+            padding: 20px 30px 10px;
+        }
+        .progress {
+            height: 10px;
+            border-radius: 10px;
+            background-color: #e9ecef;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+        .question-container {
+            padding: 30px;
+        }
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        .answer-option {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        .answer-option:hover {
+            background: #edf2f7;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+        .answer-option.selected {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+            transform: translateX(5px);
+        }
+        .answer-option.correct {
+            background: #48bb78;
+            border-color: #48bb78;
+            color: white;
+        }
+        .answer-option.incorrect {
+            background: #f56565;
+            border-color: #f56565;
+            color: white;
+        }
+        .answer-letter {
+            background: white;
+            color: #667eea;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .answer-option.selected .answer-letter {
+            background: white;
+            color: #667eea;
+        }
+        .answer-option.correct .answer-letter,
+        .answer-option.incorrect .answer-letter {
+            background: white;
+            color: #2d3748;
+        }
+        .button-container {
+            padding: 0 30px 30px;
+            display: flex;
+            gap: 15px;
+        }
+        .btn-quiz {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .results-container {
+            padding: 30px;
+            text-align: center;
+            display: none;
+        }
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 30px auto;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        .score-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+        }
+        .score-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .results-message {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 20px 0;
+        }
+        .results-description {
+            color: #4a5568;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+        .btn-restart {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .feedback-message {
+            padding: 15px;
+            border-radius: 12px;
+            margin: 20px 30px;
+            font-weight: 500;
+            display: none;
+        }
+        .feedback-correct {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 2px solid #48bb78;
+        }
+        .feedback-incorrect {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 2px solid #f56565;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-card">
+            <div class="quiz-header">
+                <h1><i class="fas fa-leaf"></i> Quiz de Sustentabilidade</h1>
+                <p class="subtitle">Teste seus conhecimentos sobre meio ambiente e energia!</p>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress">
+                    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                </div>
+                <div class="text-center mt-2">
+                    <small class="text-muted">Pergunta <span id="currentQuestion">1</span> de <span id="totalQuestions">10</span></small>
+                </div>
+            </div>
+
+            <div id="quizContent" class="question-container">
+                <div class="question-number" id="questionNumber">PERGUNTA 1</div>
+                <div class="question-text" id="questionText"></div>
+                <div id="answersContainer"></div>
+            </div>
+
+            <div class="feedback-message" id="feedbackMessage"></div>
+
+            <div class="button-container" id="buttonContainer">
+                <button class="btn-quiz btn-next" id="nextButton" onclick="nextQuestion()">
+                    Próxima Pergunta <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <div class="results-container" id="resultsContainer">
+                <i class="fas fa-trophy" style="font-size: 3rem; color: #f6ad55; margin-bottom: 20px;"></i>
+                <h2>Quiz Concluído!</h2>
+                <div class="score-circle">
+                    <div class="score-number" id="finalScore">0</div>
+                    <div class="score-label">de 10</div>
+                </div>
+                <div class="results-message" id="resultsMessage"></div>
+                <div class="results-description" id="resultsDescription"></div>
+                <button class="btn-restart" onclick="restartQuiz()">
+                    <i class="fas fa-redo"></i> Fazer Novamente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const quizData = [
+            {
+                question: "O que são combustíveis fósseis?",
+                options: [
+                    "Combustíveis produzidos apenas por energia solar",
+                    "Combustíveis obtidos de restos de seres vivos que ficaram soterrados por milhões de anos",
+                    "Combustíveis criados em laboratório por cientistas",
+                    "Combustíveis feitos de água do mar"
+                ],
+                correct: 1
+            },
+            {
+                question: "O que está acontecendo com as temperaturas da Terra ao longo do tempo?",
+                options: [
+                    "Permanecem totalmente estáveis",
+                    "Estão diminuindo rapidamente",
+                    "Estão aumentando ao longo dos anos",
+                    "Aumentam apenas no inverno"
+                ],
+                correct: 2
+            },
+            {
+                question: "Quais são os dois tipos básicos de fontes de energia?",
+                options: [
+                    "Cara e barata",
+                    "Solar e eólica",
+                    "Renovável e não renovável",
+                    "Nuclear e hidráulica"
+                ],
+                correct: 2
+            },
+            {
+                question: "Qual é uma vantagem dos biocombustíveis?",
+                options: [
+                    "Produzem mais poluição que combustíveis fósseis",
+                    "Nunca podem ser renovados",
+                    "Reduzem emissão de gases poluentes",
+                    "São feitos somente de petróleo"
+                ],
+                correct: 2
+            },
+            {
+                question: "O que pode ajudar a reduzir queimadas e desmatamentos?",
+                options: [
+                    "Usar mais carvão mineral",
+                    "Aumentar consumo de plástico",
+                    "Preservar florestas e combater cortes ilegais",
+                    "Vender madeira sem controle"
+                ],
+                correct: 2
+            },
+            {
+                question: "Qual é uma importância da agricultura familiar?",
+                options: [
+                    "Depende apenas de máquinas gigantes",
+                    "Contribui para preservação ambiental e produção de alimentos",
+                    "Destrói recursos naturais obrigatoriamente",
+                    "Funciona só para exportação"
+                ],
+                correct: 1
+            },
+            {
+                question: "O que significa desenvolvimento sustentável?",
+                options: [
+                    "Usar tudo sem se preocupar com o futuro",
+                    "Plantar somente em áreas desmatadas",
+                    "Usar recursos de forma consciente, pensando nas futuras gerações",
+                    "Produzir apenas para países ricos"
+                ],
+                correct: 2
+            },
+            {
+                question: "Como ocorre o efeito estufa?",
+                options: [
+                    "A Terra perde calor e congela",
+                    "Gases na atmosfera retêm parte do calor do Sol, mantendo a Terra aquecida",
+                    "O Sol libera menos energia",
+                    "A Lua aquece a atmosfera"
+                ],
+                correct: 1
+            },
+            {
+                question: "O que é degradação ambiental?",
+                options: [
+                    "Recuperação de áreas poluídas",
+                    "Preservação dos recursos naturais",
+                    "Danos e destruição ao meio ambiente",
+                    "Aumento de áreas verdes"
+                ],
+                correct: 2
+            },
+            {
+                question: "Como deve ser o combustível do futuro?",
+                options: [
+                    "Poluente e caro",
+                    "Limpo, renovável e causando menor impacto ambiental",
+                    "Apenas fóssil",
+                    "Baseado somente em carvão"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let answered = false;
+
+        function loadQuestion() {
+            const question = quizData[currentQuestionIndex];
+            document.getElementById('questionNumber').textContent = `PERGUNTA ${currentQuestionIndex + 1}`;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = quizData.length;
+            
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'answer-option';
+                div.innerHTML = `
+                    <div class="answer-letter">${letters[index]}</div>
+                    <div>${option}</div>
+                `;
+                div.onclick = () => selectAnswer(index, div);
+                answersContainer.appendChild(div);
+            });
+
+            updateProgress();
+            document.getElementById('nextButton').disabled = true;
+            document.getElementById('feedbackMessage').style.display = 'none';
+            selectedAnswer = null;
+            answered = false;
+        }
+
+        function selectAnswer(index, element) {
+            if (answered) return;
+
+            document.querySelectorAll('.answer-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            selectedAnswer = index;
+            document.getElementById('nextButton').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (selectedAnswer === null || answered) return;
+
+            answered = true;
+            const question = quizData[currentQuestionIndex];
+            const options = document.querySelectorAll('.answer-option');
+            const feedbackMessage = document.getElementById('feedbackMessage');
+
+            if (selectedAnswer === question.correct) {
+                score++;
+                options[selectedAnswer].classList.add('correct');
+                feedbackMessage.className = 'feedback-message feedback-correct';
+                feedbackMessage.innerHTML = '<i class="fas fa-check-circle"></i> Parabéns! Resposta correta!';
+                feedbackMessage.style.display = 'block';
+            } else {
+                options[selectedAnswer].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                feedbackMessage.className = 'feedback-message feedback-incorrect';
+                feedbackMessage.innerHTML = '<i class="fas fa-times-circle"></i> Ops! A resposta correta está destacada em verde.';
+                feedbackMessage.style.display = 'block';
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000);
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResults() {
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('buttonContainer').style.display = 'none';
+            document.getElementById('feedbackMessage').style.display = 'none';
+            document.getElementById('resultsContainer').style.display = 'block';
+            document.getElementById('finalScore').textContent = score;
+
+            let message, description;
+            if (score === 10) {
+                message = '🎉 Perfeito! Você é um expert!';
+                description = 'Parabéns! Você domina completamente o tema de sustentabilidade e meio ambiente!';
+            } else if (score >= 7) {
+                message = '👏 Muito bem! Ótimo desempenho!';
+                description = 'Você tem um ótimo conhecimento sobre sustentabilidade. Continue assim!';
+            } else if (score >= 5) {
+                message = '👍 Bom trabalho!';
+                description = 'Você está no caminho certo! Revise alguns conceitos para melhorar ainda mais.';
+            } else {
+                message = '💪 Continue estudando!';
+                description = 'Não desanime! Revise o conteúdo e tente novamente. Você vai conseguir!';
+            }
+
+            document.getElementById('resultsMessage').textContent = message;
+            document.getElementById('resultsDescription').textContent = description;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+            document.getElementById('quizContent').style.display = 'block';
+            document.getElementById('buttonContainer').style.display = 'flex';
+            document.getElementById('resultsContainer').style.display = 'none';
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
